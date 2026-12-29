@@ -1,36 +1,117 @@
+name: Build Offline APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Prepare Android SDK licenses
+        run: |
+          mkdir -p "$ANDROID_HOME/licenses"
+          SDKMANAGER=""
+          for candidate in \
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "$ANDROID_HOME/cmdline-tools/20.0/bin/sdkmanager" \
+            "$(command -v sdkmanager || true)"; do
+            if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+          echo "Using sdkmanager: ${SDKMANAGER:-none}"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          fi
+
+      - name: Stage root web files into www/
+        run: |
+          mkdir -p www
+          cp -f index.html glyph.html www/
+          for f in manifest.json icon-192.png; do
+            [ -f "$f" ] && cp -f "$f" www/ || echo "Skipping optional $f"
+          done
+          ls -la www
+
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Add Android platform & sync
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
       - name: Apply custom Android launcher icon
         run: |
-          if [ ! -f "icon-192.png" ]; then
-            echo "icon-192.png not found at repo root"
+          set -e
+          ICON_SRC=""
+          for candidate in icon-192.png icon.png assets/icon.png; do
+            if [ -f "$candidate" ]; then
+              ICON_SRC="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$ICON_SRC" ]; then
+            echo "No icon PNG found at repo root (checked icon-192.png, icon.png, assets/icon.png)"
             exit 1
           fi
+          echo "Using icon source: $ICON_SRC"
 
           for dir in android/app/src/main/res/mipmap-*; do
             [ -d "$dir" ] || continue
             for file in ic_launcher.png ic_launcher_round.png ic_launcher_foreground.png; do
               if [ -f "$dir/$file" ]; then
-                cp -f icon-192.png "$dir/$file"
+                cp -f "$ICON_SRC" "$dir/$file"
               fi
             done
           done
 
-          cat <<'EOF' > android/app/src/main/res/values/qss_icon_bg.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <color name="qss_icon_bg">#07101d</color>
-          </resources>
-          EOF
+          mkdir -p android/app/src/main/res/values
+          printf '%s\n' \
+            '<?xml version="1.0" encoding="utf-8"?>' \
+            '<resources>' \
+            '    <color name="qss_icon_bg">#07101d</color>' \
+            '</resources>' \
+            > android/app/src/main/res/values/qss_icon_bg.xml
 
-          for xml in \
-            android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml \
-            android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml; do
-            if [ -f "$xml" ]; then
-              cat <<'EOF' > "$xml"
-          <?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/qss_icon_bg"/>
-              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-          </adaptive-icon>
-          EOF
-            fi
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+          for xml in ic_launcher.xml ic_launcher_round.xml; do
+            printf '%s\n' \
+              '<?xml version="1.0" encoding="utf-8"?>' \
+              '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">' \
+              '    <background android:drawable="@color/qss_icon_bg"/>' \
+              '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>' \
+              '</adaptive-icon>' \
+              > "android/app/src/main/res/mipmap-anydpi-v26/$xml"
           done
+
+      - name: Build Debug APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qss-offline-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

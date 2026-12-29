@@ -41,13 +41,24 @@ jobs:
             yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
           fi
 
-      - name: Stage root web files into www/
+      - name: Stage root web files & offline Surah JSONs
         run: |
-          mkdir -p www
+          set -e
+          mkdir -p www/data/en
           cp -f index.html glyph.html www/
           for f in manifest.json icon-192.png; do
             [ -f "$f" ] && cp -f "$f" www/ || echo "Skipping optional $f"
           done
+
+          for i in $(seq 1 114); do
+            curl -fsSL --retry 3 --retry-delay 1 \
+              "https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/chapters/en/${i}.json" \
+              -o "www/data/en/${i}.json"
+          done
+
+          COUNT=$(ls -1 www/data/en/*.json | wc -l)
+          echo "Bundled $COUNT Surah JSON files"
+          test "$COUNT" -eq 114
           ls -la www
 
       - name: Install Capacitor

@@ -66,9 +66,9 @@
     }
     .nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 10px 2px;font-weight:700}
     .nav-btn{
+      display:flex;align-items:center;justify-content:space-between;text-decoration:none;
       width:100%;text-align:left;background:transparent;border:1px solid transparent;
       color:var(--muted);padding:9px 12px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;
-      display:flex;align-items:center;justify-content:space-between;
     }
     .nav-btn:hover{background:var(--panel-2);color:var(--text)}
     .nav-btn.active{background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.28)}
@@ -162,6 +162,8 @@
       <button type="button" class="nav-btn" data-view="m1" onclick="openView('m1')">Mode 1 · SRT</button>
       <button type="button" class="nav-btn" data-view="m2" onclick="openView('m2')">Mode 2 · Paragraph</button>
       <button type="button" class="nav-btn" data-view="m3" onclick="openView('m3')">Mode 3 · Sheet → SBV</button>
+      <div class="nav-label">Tools</div>
+      <a class="nav-btn" href="./glyph.html">Glyph Organizer →</a>
       <div class="nav-label">Diagnostics</div>
       <button type="button" class="nav-btn" data-view="log" onclick="openView('log')">Terminal</button>
     </aside>
@@ -354,7 +356,9 @@ const getSurahMeta=n=>SURAHS.find(x=>x[0]===Number(n))||null;
 
 function openView(v){
   VIEWS.forEach(k=>document.getElementById('view-'+k).classList.toggle('hidden',k!==v));
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    if(b.dataset.view)b.classList.toggle('active',b.dataset.view===v);
+  });
   closeDrawer();
 }
 function toggleDrawer(){

@@ -435,7 +435,18 @@ async function loadSurah(refresh){
   const s=Number(document.getElementById('surah').value),k='qss_v2_'+s;
   if(!refresh&&localStorage.getItem(k)){try{const j=JSON.parse(localStorage.getItem(k));logMsg('JSON','INFO',`Cache hit S${s}`);return indexJson(j,`(S${s} cached)`);}catch{}}
   setStatus('Loading...','warn');
-  try{const r=await fetch(`https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/chapters/en/${s}.json`);if(!r.ok)throw new Error(r.status);const j=await r.json();localStorage.setItem(k,JSON.stringify(j));indexJson(j,`(S${s})`);}
+  if(!refresh){
+    try{
+      const localRes=await fetch(`./data/en/${s}.json`);
+      if(localRes.ok){
+        const j=await localRes.json();
+        try{localStorage.setItem(k,JSON.stringify(j));}catch{}
+        logMsg('JSON','INFO',`Bundled S${s}`);
+        return indexJson(j,`(S${s} offline)`);
+      }
+    }catch{}
+  }
+  try{const r=await fetch(`https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/chapters/en/${s}.json`);if(!r.ok)throw new Error(r.status);const j=await r.json();try{localStorage.setItem(k,JSON.stringify(j));}catch{}indexJson(j,`(S${s})`);}
   catch(e){setStatus('Fetch failed: '+e.message,'err');logMsg('JSON','ERR',`Fetch failed S${s}: ${e.message}`);}
 }
 function loadFile(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{indexJson(JSON.parse(r.result),f.name);}catch{setStatus('Bad JSON','err');}};r.readAsText(f);}

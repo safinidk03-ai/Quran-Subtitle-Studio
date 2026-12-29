@@ -77,6 +77,7 @@
     .drawer.open{transform:translateX(0)}
     .nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 10px 2px;font-weight:700}
     .nav-btn{
+      display:block;text-decoration:none;
       width:100%;text-align:left;background:transparent;border:1px solid transparent;
       color:var(--muted);padding:9px 12px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;
     }
@@ -198,6 +199,7 @@
   <div class="drawer-backdrop" id="backdrop" onclick="closeDrawer()"></div>
   <nav class="drawer" id="drawer" aria-label="Organizer navigation">
     <div class="nav-label">Organizer</div>
+    <a class="nav-btn" href="./index.html">← Back to QSS</a>
     <button type="button" class="nav-btn active" data-tab="studio" onclick="openTab('studio')">Glyph Stage</button>
     <button type="button" class="nav-btn" data-tab="export" onclick="openTab('export')">Batch Output</button>
     <div class="nav-label">Reference</div>
@@ -337,7 +339,9 @@ function openTab(tab) {
   ['studio', 'export', 'guide'].forEach(k => {
     document.getElementById('tab-' + k).classList.toggle('hidden', k !== tab);
   });
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    if (b.dataset.tab) b.classList.toggle('active', b.dataset.tab === tab);
+  });
   closeDrawer();
 }
 function applyTheme(t) {

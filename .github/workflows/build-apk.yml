@@ -8,6 +8,9 @@ on:
 jobs:
   android:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
 
@@ -20,15 +23,35 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
+      - name: Prepare Android SDK licenses
+        run: |
+          mkdir -p "$ANDROID_HOME/licenses"
+          SDKMANAGER=""
+          for candidate in \
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "$ANDROID_HOME/cmdline-tools/20.0/bin/sdkmanager" \
+            "$(command -v sdkmanager || true)"; do
+            if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+          echo "Using sdkmanager: ${SDKMANAGER:-none}"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          fi
 
       - name: Stage root web files into www/
         run: |
           mkdir -p www
-          cp -f index.html glyph.html manifest.json icon-192.png www/ 2>/dev/null || cp -f index.html glyph.html www/
+          cp -f index.html glyph.html www/
+          for f in manifest.json icon-192.png; do
+            [ -f "$f" ] && cp -f "$f" www/ || echo "Skipping optional $f"
+          done
+          ls -la www
 
       - name: Install Capacitor
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: Add Android platform & sync
         run: |
@@ -39,7 +62,7 @@ jobs:
 
       - name: Build Debug APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        run: chmod +x gradlew && ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

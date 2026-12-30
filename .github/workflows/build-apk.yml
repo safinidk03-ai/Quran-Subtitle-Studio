@@ -45,8 +45,8 @@ jobs:
         run: |
           set -e
           mkdir -p www/data/en
-          cp -f index.html glyph.html www/
-          for f in manifest.json icon-192.png; do
+          cp -f index.html www/
+          for f in manifest.json icon-192.png icon-512.png; do
             [ -f "$f" ] && cp -f "$f" www/ || echo "Skipping optional $f"
           done
 
@@ -75,7 +75,7 @@ jobs:
         run: |
           set -e
           ICON_SRC=""
-          for candidate in icon-192.png icon.png assets/icon.png; do
+          for candidate in icon-512.png icon-192.png icon.png assets/icon.png; do
             if [ -f "$candidate" ]; then
               ICON_SRC="$candidate"
               break
@@ -83,7 +83,7 @@ jobs:
           done
 
           if [ -z "$ICON_SRC" ]; then
-            echo "No icon PNG found at repo root (checked icon-192.png, icon.png, assets/icon.png)"
+            echo "No icon PNG found at repo root (checked icon-512.png, icon-192.png, icon.png, assets/icon.png)"
             exit 1
           fi
           echo "Using icon source: $ICON_SRC"

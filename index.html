@@ -54,16 +54,16 @@
     *{box-sizing:border-box}
     html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);background-image:var(--bg-grad);color:var(--text);line-height:1.5}
 
+    /* Static splash with soft fade-out only (no moving animations) */
     .splash{
-      position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-      background:#07101d;color:#eef6ff;transition:opacity .42s ease,transform .42s ease,visibility .42s ease;
+      position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+      background:#07101d;color:#eef6ff;opacity:1;visibility:visible;
+      transition:opacity .32s ease,visibility .32s ease;
     }
-    .splash.done{opacity:0;transform:scale(1.04);visibility:hidden;pointer-events:none}
+    .splash.done{opacity:0;visibility:hidden;pointer-events:none}
     .splash-logo{position:relative;width:80px;height:80px;border-radius:20px;background:linear-gradient(135deg,#2563eb,#0ea5e9);display:grid;place-items:center;font-weight:800;font-size:26px;color:#fff;overflow:hidden;box-shadow:0 18px 40px rgba(37,99,235,.45)}
     .splash-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .splash-bar{width:168px;height:4px;border-radius:999px;background:rgba(148,163,184,.22);overflow:hidden}
-    .splash-bar::after{content:"";display:block;width:45%;height:100%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#38bdf8);animation:loadSlide 1s ease-in-out infinite}
-    @keyframes loadSlide{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
+    .splash-sub{font-size:12.5px;color:#8fb0d6;letter-spacing:.02em}
 
     .app{display:flex;flex-direction:column;height:100dvh;max-width:100vw}
     .topbar{
@@ -195,7 +195,7 @@
       <img src="./icon-192.png" alt="" onload="this.style.opacity=1" onerror="this.remove()">
     </div>
     <div style="font-size:18px;font-weight:700">Quran Subtitle Studio</div>
-    <div class="splash-bar"></div>
+    <div class="splash-sub">Offline Ready</div>
   </div>
 
   <div class="app">
@@ -535,6 +535,17 @@
   </div>
 
 <script>
+let splashDismissed=false;
+function dismissSplash(){
+  if(splashDismissed)return;
+  splashDismissed=true;
+  const el=document.getElementById('splash');
+  if(!el)return;
+  el.classList.add('done');
+  setTimeout(()=>{if(el.parentNode)el.remove();},450);
+}
+setTimeout(dismissSplash,1200);
+
 const SURAHS=[
   [1,"Al-Fatihah","The Opening",7],[2,"Al-Baqarah","The Cow",286],[3,"Ali 'Imran","Family of Imran",200],
   [4,"An-Nisa","The Women",176],[5,"Al-Ma'idah","The Table Spread",120],[6,"Al-An'am","The Cattle",165],
@@ -975,4 +986,88 @@ function applyFont(){
     if(pointers.size>=2)beginPinch();
     else{pinchStartDist=0;if(pinchActive){pinchActive=false;clearTimeout(pinchPackTimer);if(inputEl.value.trim())pack();}}
   }
-  stage.addEventList
+  stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
+  stage.addEventListener('click',e=>{if(e.target===stage&&pointers.size===0)snapFromClient(e.clientX,e.clientY);});
+})();
+async function loadFont(e){
+  const f=e.target.files?.[0];if(!f)return;
+  try{
+    const buf=await f.arrayBuffer();
+    const face=new FontFace(FONT_FAMILY,buf.slice(0));
+    await face.load();
+    document.fonts.add(face);
+    fontLoaded=true;
+    applyFont();
+    try{await saveFontToDb(f.name,buf);}catch(_){}
+    const st=document.getElementById('goStatus');
+    st.className='status ok';st.textContent=`Loaded ${f.name}`;
+    termLog(`Loaded & saved ${f.name}`,'ok');
+  }catch(err){
+    const st=document.getElementById('goStatus');
+    st.className='status err';st.textContent='Font failed: '+err.message;
+    termLog(err.message,'err');
+  }
+}
+function pack(){
+  const raw=document.getElementById('goInput').value;if(!raw.trim())return termLog('Pack skipped: input is empty','warn');
+  const mode=document.getElementById('packMode').value,maxLines=Math.max(1,Number(document.getElementById('maxLines').value)||2);
+  const minGlyphs=Math.max(0,Math.floor(Number(document.getElementById('minGlyphs').value)||0)),size=getSize();
+  applyFont();
+  const stage=document.getElementById('preview'),stageW=Math.max(120,(stage?.clientWidth||360)-24),userMaxW=Math.max(80,Number(document.getElementById('maxW').value)||960);
+  const userScale=Math.min(1.25,Math.max(0.6,userMaxW/960));
+  let baseRatio=.46,minRatio=.30,maxRatio=.62,overshootMult=1;
+  if(mode==='high'){baseRatio=.95;minRatio=.88;maxRatio=.98;overshootMult=1.12;}
+  else if(mode==='medium'){baseRatio=.72;minRatio=.58;maxRatio=.82;overshootMult=1.05;}
+  const targetPx=Math.min(stageW*maxRatio,Math.max(stageW*minRatio,stageW*baseRatio*userScale));
+  const probe=document.createElement('span');
+  probe.style.cssText=`position:fixed;left:-99999px;top:0;white-space:nowrap;visibility:hidden;font-family:${fontLoaded?`"${FONT_FAMILY}",serif`:'serif'};font-size:${size<16?24:size}px`;
+  document.body.appendChild(probe);
+  const probeLimit=size<16?targetPx*(24/Math.max(1,size)):targetPx;
+  const lines=[];
+  for(const rawLine of raw.replace(/\r\n/g,'\n').split('\n').map(s=>s.trim()).filter(Boolean)){
+    const tokens=rawLine.split(/\s+/).filter(Boolean);let cur=[];
+    for(let i=0;i<tokens.length;i++){
+      probe.textContent=[...cur,tokens[i]].join(' ');
+      const allow=(mode==='high'||mode==='medium')&&(tokens.length-1-i)>0&&(tokens.length-1-i)<=2?overshootMult:1;
+      if(cur.length&&probe.getBoundingClientRect().width>probeLimit*allow){lines.push(cur.join(' '));cur=[tokens[i]];}else cur.push(tokens[i]);
+    }
+    if(cur.length)lines.push(cur.join(' '));
+  }
+  document.body.removeChild(probe);
+  batches=[];for(let i=0;i<lines.length;i+=maxLines)batches.push(lines.slice(i,i+maxLines));
+  const countTokens=b=>b.join(' ').trim().split(/\s+/).filter(Boolean).length;
+  let guard=0;
+  while(batches.length>1&&minGlyphs>0&&countTokens(batches[batches.length-1])<minGlyphs&&guard++<16){
+    const slice=batches.splice(batches.length-2);
+    const merged=slice.flat().join(' ').trim();
+    batches.push([merged]);
+  }
+  goIdx=0;renderGo();termLog(`Packed ${lines.length} lines -> ${batches.length} batches`,'ok');
+}
+function renderGo(){
+  const b=document.getElementById('block'),out=document.getElementById('goOutput'),info=document.getElementById('batchInfo');
+  if(!batches.length){b.innerHTML='<div class="line">Preview</div>';out.value='';info.textContent='0 / 0';return;}
+  const cur=batches[goIdx];
+  b.innerHTML=cur.map(l=>`<div class="line">${l.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</div>`).join('');
+  out.value=batches.map((batch,i)=>`--- Batch ${i+1} ---\n${batch.join('\n')}`).join('\n\n');
+  info.textContent=`${goIdx+1} / ${batches.length} (${cur.length} lines)`;
+}
+function goStep(d){if(!batches.length)return;goIdx=Math.min(batches.length-1,Math.max(0,goIdx+d));renderGo();}
+async function copyBatch(){if(!batches.length)return;const ok=await copyText(batches[goIdx].join('\n'));termLog(ok?`Copied Batch ${goIdx+1}`:'Copy blocked',ok?'ok':'warn');}
+async function goCopyAll(){const v=document.getElementById('goOutput').value;if(!v)return;const ok=await copyText(v);termLog(ok?'Copied all batches':'Copy blocked',ok?'ok':'warn');}
+function exportTxt(){const v=document.getElementById('goOutput').value;if(!v)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+v],{type:'text/plain;charset=utf-8'}));a.download='glyph_batches.txt';a.click();}
+
+applyTheme(localStorage.getItem(THEME_KEY)||'dark');
+initSurahList();
+applyDefaultsToUI();
+restoreSavedFont().finally(()=>setTimeout(dismissSplash,300));
+refreshHomeStats();
+termLog('Glyph Organizer offline mode ready','info');
+const initHash=location.hash.match(/^#page-(\d)$/);
+goToPage(initHash?Number(initHash[1]):0,false);
+if(location.hash==='#settings')setSettingsOpen(true,false);
+if(document.readyState==='complete')setTimeout(dismissSplash,350);
+else window.addEventListener('DOMContentLoaded',()=>setTimeout(dismissSplash,350),{once:true});
+</script>
+</body>
+</html>

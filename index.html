@@ -4,96 +4,106 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Quran Subtitle Studio (QSS)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root[data-theme="dark"] {
       --bg:#07101d;
       --bg-grad:radial-gradient(1100px 540px at 15% -10%,rgba(37,99,235,.28),transparent 60%),radial-gradient(900px 480px at 95% 0%,rgba(14,165,233,.16),transparent 55%);
-      --panel:rgba(12,24,44,.92);--panel-2:#0e1f38;--input:#091528;--text:#eef6ff;--muted:#8fb0d6;
+      --panel:rgba(12,24,44,.95);--panel-2:#0e1f38;--input:#091528;--text:#eef6ff;--muted:#8fb0d6;
       --border:rgba(96,165,250,.22);--accent:#2563eb;--accent-hover:#3b82f6;--accent-soft:rgba(59,130,246,.18);
       --ok:#34d399;--warn:#fbbf24;--err:#f87171;--shadow:0 14px 36px rgba(2,8,23,.45);
     }
     :root[data-theme="light"] {
       --bg:#f2f7ff;
       --bg-grad:radial-gradient(1100px 520px at 15% -12%,rgba(37,99,235,.14),transparent 60%),radial-gradient(900px 480px at 95% 0%,rgba(2,132,199,.10),transparent 55%);
-      --panel:rgba(255,255,255,.94);--panel-2:#e7f1fd;--input:#ffffff;--text:#0b1d38;--muted:#47648a;
+      --panel:rgba(255,255,255,.96);--panel-2:#e7f1fd;--input:#ffffff;--text:#0b1d38;--muted:#47648a;
       --border:rgba(29,78,216,.16);--accent:#1d4ed8;--accent-hover:#2563eb;--accent-soft:rgba(29,78,216,.10);
       --ok:#059669;--warn:#b45309;--err:#dc2626;--shadow:0 12px 30px rgba(15,23,42,.08);
     }
-    *{box-sizing:border-box}
-    body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);background-image:var(--bg-grad);color:var(--text);min-height:100vh;line-height:1.5}
+    :root[data-theme="sepia"] {
+      --bg:#f4ecd8;
+      --bg-grad:radial-gradient(1100px 520px at 15% -12%,rgba(180,120,50,.18),transparent 60%),radial-gradient(900px 480px at 95% 0%,rgba(146,96,42,.12),transparent 55%);
+      --panel:rgba(250,242,223,.96);--panel-2:#eadbc0;--input:#fcf7ec;--text:#3b2a18;--muted:#755b3e;
+      --border:rgba(120,83,42,.24);--accent:#9a5b13;--accent-hover:#b46b18;--accent-soft:rgba(154,91,19,.14);
+      --ok:#15803d;--warn:#b45309;--err:#b91c1c;--shadow:0 12px 30px rgba(59,42,24,.10);
+    }
 
-    /* Top bar */
+    .page-glyph[data-glyph-theme="dark"] {
+      --bg:#05131a;
+      --bg-grad:radial-gradient(1100px 540px at 15% -10%,rgba(6,182,212,.26),transparent 60%),radial-gradient(900px 480px at 95% 0%,rgba(34,211,238,.14),transparent 55%);
+      --panel:rgba(9,28,38,.94);--panel-2:#0c2634;--input:#061822;--text:#ecfeff;--muted:#7fb3c4;
+      --border:rgba(34,211,238,.24);--accent:#0891b2;--accent-hover:#06b6d4;--accent-soft:rgba(6,182,212,.16);
+      --grid-line:rgba(103,232,249,.16);
+    }
+    .page-glyph[data-glyph-theme="light"] {
+      --bg:#effbfd;
+      --bg-grad:radial-gradient(1100px 520px at 15% -12%,rgba(8,145,178,.15),transparent 60%),radial-gradient(900px 480px at 95% 0%,rgba(6,182,212,.11),transparent 55%);
+      --panel:rgba(255,255,255,.95);--panel-2:#dff5f9;--input:#ffffff;--text:#082f3a;--muted:#3d6b78;
+      --border:rgba(8,145,178,.2);--accent:#0e7490;--accent-hover:#0891b2;--accent-soft:rgba(8,145,178,.12);
+      --grid-line:rgba(14,116,144,.16);
+    }
+    .page-glyph[data-glyph-theme="sepia"] {
+      --bg:#efe8d6;
+      --bg-grad:radial-gradient(1100px 520px at 15% -12%,rgba(14,116,144,.16),transparent 60%),radial-gradient(900px 480px at 95% 0%,rgba(180,120,50,.12),transparent 55%);
+      --panel:rgba(247,241,226,.96);--panel-2:#d9eceb;--input:#fbf7ee;--text:#12343b;--muted:#4d6f75;
+      --border:rgba(14,116,144,.25);--accent:#0e7490;--accent-hover:#0891b2;--accent-soft:rgba(14,116,144,.14);
+      --grid-line:rgba(14,116,144,.18);
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);background-image:var(--bg-grad);color:var(--text);line-height:1.5}
+
+    .splash{
+      position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+      background:#07101d;color:#eef6ff;transition:opacity .42s ease,transform .42s ease,visibility .42s ease;
+    }
+    .splash.done{opacity:0;transform:scale(1.04);visibility:hidden;pointer-events:none}
+    .splash-logo{position:relative;width:80px;height:80px;border-radius:20px;background:linear-gradient(135deg,#2563eb,#0ea5e9);display:grid;place-items:center;font-weight:800;font-size:26px;color:#fff;overflow:hidden;box-shadow:0 18px 40px rgba(37,99,235,.45)}
+    .splash-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .splash-bar{width:168px;height:4px;border-radius:999px;background:rgba(148,163,184,.22);overflow:hidden}
+    .splash-bar::after{content:"";display:block;width:45%;height:100%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#38bdf8);animation:loadSlide 1s ease-in-out infinite}
+    @keyframes loadSlide{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
+
+    .app{display:flex;flex-direction:column;height:100dvh;max-width:100vw}
     .topbar{
-      position:sticky;top:0;z-index:30;
-      display:flex;align-items:center;justify-content:space-between;gap:8px;
-      padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--border);
-      backdrop-filter:blur(14px);
+      flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;
+      padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--border);backdrop-filter:blur(14px);z-index:30;position:relative;
     }
     .top-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
-    .mark{width:30px;height:30px;border-radius:8px;flex:0 0 auto;background:linear-gradient(135deg,var(--accent),#0ea5e9);display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+    .icon-btn{background:var(--panel-2);border:1px solid var(--border);border-radius:9px;padding:6px 10px;font-weight:700;cursor:pointer;color:var(--text);white-space:nowrap}
+    .mark-badge{position:relative;width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#0ea5e9);color:#fff;font-weight:800;font-size:11px;display:grid;place-items:center;overflow:hidden;flex:0 0 auto}
+    .mark-badge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     .brand-title{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .brand-full{display:inline}
-    .brand-short{display:none}
-    .top-right{display:flex;align-items:center;gap:6px;flex:0 0 auto;flex-wrap:nowrap}
-    .menu-toggle{display:none;padding:6px 9px;font-size:12px;white-space:nowrap}
+    .top-right{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 
-    .theme-switch{
-      display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:999px;
-      background:var(--panel-2);border:1px solid var(--border);cursor:pointer;font-size:11px;font-weight:600;
-      white-space:nowrap;
+    .menu-popover{
+      position:absolute;right:10px;top:calc(100% + 6px);width:220px;background:var(--panel);
+      border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:6px;z-index:50;display:none;
     }
-    .switch-track{
-      position:relative;width:28px;height:16px;border-radius:999px;
-      background:rgba(148,163,184,.35);transition:background .18s ease;flex:0 0 auto;
+    .menu-popover.open{display:block}
+    .menu-item{
+      width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:10px 12px;
+      color:var(--text);font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
     }
-    .theme-switch[aria-checked="true"] .switch-track{background:var(--accent)}
-    .switch-thumb{
-      position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;
-      background:#fff;transition:transform .18s ease;box-shadow:0 1px 3px rgba(0,0,0,.35);
-    }
-    .theme-switch[aria-checked="true"] .switch-thumb{transform:translateX(12px)}
+    .menu-item:hover{background:var(--panel-2)}
 
-    /* Shell + Side menu */
-    .shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:calc(100vh - 50px)}
-    .sidebar{
-      background:var(--panel);border-right:1px solid var(--border);padding:14px 12px;
-      display:flex;flex-direction:column;gap:6px;
-    }
-    .nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 10px 2px;font-weight:700}
-    .nav-btn{
-      display:flex;align-items:center;justify-content:space-between;text-decoration:none;
-      width:100%;text-align:left;background:transparent;border:1px solid transparent;
-      color:var(--muted);padding:9px 12px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;
-    }
-    .nav-btn:hover{background:var(--panel-2);color:var(--text)}
-    .nav-btn.active{background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.28)}
-    .drawer-backdrop{display:none;position:fixed;inset:0;background:rgba(2,8,23,.58);z-index:39}
-    .drawer-backdrop.open{display:block}
-    .drawer-surah{display:none;margin:0 2px 8px;justify-content:center}
+    .pager-viewport{flex:1 1 auto;position:relative;overflow:hidden;touch-action:pan-y}
+    .pager-track{display:flex;height:100%;width:100%;transition:transform .28s cubic-bezier(.22,.8,.36,1);will-change:transform}
+    .pager-track.dragging{transition:none}
+    .page{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;padding:14px 14px 28px;-webkit-overflow-scrolling:touch}
+    .page-inner{max-width:1040px;margin:0 auto}
+    .page-glyph{background:var(--bg);background-image:var(--bg-grad)}
 
-    @media(max-width:860px){
-      .shell{grid-template-columns:minmax(0,1fr)}
-      .menu-toggle{display:inline-flex;align-items:center;gap:4px}
-      .sidebar{
-        position:fixed;top:50px;left:0;bottom:0;width:250px;z-index:40;
-        transform:translateX(-100%);transition:transform .2s ease;box-shadow:var(--shadow);
-      }
-      .sidebar.open{transform:translateX(0)}
+    .settings-overlay{
+      position:absolute;inset:0;z-index:25;overflow-y:auto;padding:14px 14px 28px;
+      background:var(--bg);background-image:var(--bg-grad);
+      opacity:0;transform:translateY(6px);visibility:hidden;pointer-events:none;
+      transition:opacity .18s ease,transform .18s ease,visibility .18s ease;
     }
-    @media(max-width:600px){
-      .brand-full{display:none}
-      .brand-short{display:inline}
-      .topbar .pill{display:none}
-      .drawer-surah{display:inline-flex}
-    }
+    .settings-overlay.open{opacity:1;transform:translateY(0);visibility:visible;pointer-events:auto}
 
-    .main{padding:18px 16px 64px;max-width:1060px;width:100%;margin:0 auto}
-    .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
     .hero{display:grid;grid-template-columns:1.3fr .9fr;gap:14px;align-items:center}
     @media(max-width:780px){.hero{grid-template-columns:1fr}}
     .hero h2{margin:0 0 6px;font-size:21px;letter-spacing:-.02em}
@@ -102,13 +112,15 @@
     @media(max-width:720px){.quick-grid{grid-template-columns:1fr}}
     .quick-card{
       text-align:left;background:var(--panel-2);border:1px solid var(--border);border-radius:12px;
-      padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:3px;
+      padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:3px;color:var(--text);
     }
-    a.quick-card{text-decoration:none;color:inherit}
     .quick-card:hover{border-color:var(--accent-hover)}
-    .quick-card strong{font-size:13.5px;color:var(--text)}
+    .quick-card strong{font-size:13.5px}
     .quick-card span{font-size:12px;color:var(--muted)}
 
+    .subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+    .subtab{padding:6px 12px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);font-size:12.5px;font-weight:600;cursor:pointer}
+    .subtab.active{background:var(--accent);border-color:var(--accent);color:#fff}
     .row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
     .row+.row{margin-top:10px}
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -118,10 +130,12 @@
     input,select,button,textarea{font-family:inherit;font-size:13px;border-radius:8px;border:1px solid var(--border);color:var(--text);max-width:100%}
     input,select{background:var(--input);padding:7px 10px;outline:none}
     input[type="file"]{padding:5px 8px;font-size:12px;width:min(220px,100%)}
-    textarea{width:100%;background:var(--input);padding:12px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.55;resize:vertical}
+    textarea{width:100%;background:var(--input);padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;resize:vertical}
     button{background:var(--panel-2);padding:7px 12px;font-weight:600;cursor:pointer}
     button:hover{border-color:var(--accent-hover)}
     button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+    button.ghost{background:transparent;padding:5px 9px;font-size:11.5px;color:var(--muted)}
+    button.ghost:hover{color:var(--text);background:var(--panel-2)}
 
     .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--border);font-size:12px;font-weight:600;white-space:nowrap}
     .muted{color:var(--muted);font-weight:400}
@@ -131,182 +145,393 @@
     .flag-bar{font-size:12px;color:var(--warn);margin-top:8px}
     .batch-strip{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:7px 10px;border-radius:9px;background:var(--panel-2);border:1px solid var(--border);font-size:12px;color:var(--muted)}
     .batch-strip strong{color:var(--text);font-variant-numeric:tabular-nums}
+    .theme-choice{display:flex;gap:8px;flex-wrap:wrap}
+    .theme-choice button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .section-divider{border:0;border-top:1px solid var(--border);margin:14px 0}
+
+    .go-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+    .go-brand{display:flex;align-items:center;gap:10px;min-width:0}
+    .go-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#22d3ee);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:0 0 auto}
+    .go-title{font-size:16px;font-weight:700;white-space:nowrap}
+    .ctrl-muted{opacity:.42;filter:grayscale(.75)}
+    .ctrl-muted input{color:var(--muted);border-style:dashed}
+    .slider-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+    @media(max-width:640px){.slider-row{grid-template-columns:minmax(0,1fr)}}
+    .slider-box{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:var(--panel-2);border:1px solid var(--border);font-size:12px;color:var(--muted)}
+    .slider-box strong{color:var(--text);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+    input[type="range"]{-webkit-appearance:none;appearance:none;flex:1;height:6px;border:none;border-radius:999px;background:var(--accent-soft);cursor:pointer}
+    input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent-hover);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+    .stage{
+      position:relative;border:1px dashed var(--border);border-radius:12px;padding:12px;margin:12px 0;
+      height:240px;overflow:hidden;direction:ltr;touch-action:none;user-select:none;
+      background-color:var(--input);
+      background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(to bottom,var(--grid-line) 1px,transparent 1px);
+      background-size:33.333% 33.333%;
+    }
+    .block{position:absolute;width:max-content;max-width:calc(100% - 24px);cursor:grab;display:flex;flex-direction:column;gap:2px}
+    .block:active{cursor:grabbing}
+    .line{white-space:nowrap;line-height:1.35;min-height:1em}
+    .terminal-wrap{margin-top:12px;border:1px solid var(--border);border-radius:10px;background:var(--input);overflow:hidden}
+    .terminal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:var(--panel-2);border-bottom:1px solid var(--border);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--muted)}
+    .terminal-dots{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--text)}
+    .terminal-dot{width:7px;height:7px;border-radius:50%;background:var(--accent-hover)}
+    .terminal{margin:0;padding:10px 12px;height:126px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.5;color:var(--muted);white-space:pre-wrap;word-break:break-word}
+    .log-line .ts{color:var(--muted);opacity:.75;margin-right:6px}
+    .log-line.ok .msg{color:var(--ok)}.log-line.warn .msg{color:var(--warn)}.log-line.err .msg{color:var(--err)}.log-line.info .msg{color:var(--text)}
+
+    .bottom-nav{
+      flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+      background:var(--panel);border-top:1px solid var(--border);
+      padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20;
+    }
+    .nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;border:0;border-radius:10px;padding:6px 4px;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer}
+    .nav-item.active{background:var(--accent-soft);color:var(--accent-hover)}
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="top-left">
-      <button type="button" class="menu-toggle" onclick="toggleDrawer()" aria-label="Toggle menu">☰</button>
-      <div class="mark">QS</div>
-      <div class="brand-title">
-        <span class="brand-full">Quran Subtitle Studio</span>
-        <span class="brand-short">QSS</span>
-      </div>
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="splash-logo">
+      <span>QS</span>
+      <img src="./icon-192.png" alt="" onload="this.style.opacity=1" onerror="this.remove()">
     </div>
-    <div class="top-right">
-      <span class="pill" id="topSurahPill">S4 · An-Nisa</span>
-      <button type="button" class="theme-switch" id="themeBtn" role="switch" aria-checked="false" aria-label="Toggle light or dark mode" onclick="toggleTheme()">
-        <span class="switch-track"><span class="switch-thumb"></span></span>
-        <span id="themeLabel">Dark</span>
-      </button>
-    </div>
-  </header>
+    <div style="font-size:18px;font-weight:700">Quran Subtitle Studio</div>
+    <div class="splash-bar"></div>
+  </div>
 
-  <div class="drawer-backdrop" id="backdrop" onclick="closeDrawer()"></div>
-
-  <div class="shell">
-    <aside class="sidebar" id="sidebar">
-      <span class="pill drawer-surah" id="drawerSurahPill">S4 · An-Nisa</span>
-      <div class="nav-label">Workspace</div>
-      <button type="button" class="nav-btn active" data-view="home" onclick="openView('home')">Landing</button>
-      <div class="nav-label">Subtitle Modes</div>
-      <button type="button" class="nav-btn" data-view="m1" onclick="openView('m1')">Mode 1 · SRT</button>
-      <button type="button" class="nav-btn" data-view="m2" onclick="openView('m2')">Mode 2 · Paragraph</button>
-      <button type="button" class="nav-btn" data-view="m3" onclick="openView('m3')">Mode 3 · Sheet → SBV</button>
-      <div class="nav-label">Tools</div>
-      <a class="nav-btn" href="./glyph.html">Glyph Organizer →</a>
-      <div class="nav-label">Diagnostics</div>
-      <button type="button" class="nav-btn" data-view="log" onclick="openView('log')">Terminal</button>
-    </aside>
-
-    <main class="main">
-      <!-- Shared Surah Bar -->
-      <div class="card">
-        <div class="row">
-          <label>Surah # <input id="surah" type="number" min="1" max="114" value="4" style="width:72px" oninput="syncFromNumber()"></label>
-          <label>Search <input id="surahSearch" type="text" list="surahList" placeholder="Baqarah, Anfal, 4..." style="width:210px" oninput="syncFromSearch()"></label>
-          <datalist id="surahList"></datalist>
-          <button type="button" class="primary" onclick="loadSurah(false)">Load JSON</button>
-          <button type="button" onclick="loadSurah(true)">Refresh</button>
-          <input type="file" accept=".json" onchange="loadFile(event)">
+  <div class="app">
+    <header class="topbar">
+      <div class="top-left">
+        <button type="button" class="icon-btn hidden" id="backBtn" onclick="handleBack()" aria-label="Back">←</button>
+        <div class="mark-badge">
+          <span>QS</span>
+          <img src="./icon-192.png" alt="" onerror="this.remove()">
         </div>
-        <div class="row">
-          <span class="pill" id="surahInfo">4 · An-Nisa <span class="muted">· The Women · 176 verses</span></span>
-          <span id="status" class="status warn">No Surah loaded</span>
-        </div>
+        <div class="brand-title" id="headerTitle">QSS</div>
+      </div>
+      <div class="top-right">
+        <span class="pill" id="topSurahPill">S4 · An-Nisa</span>
+        <button type="button" class="icon-btn" onclick="toggleSettingsMenu(event)" aria-label="Settings">⚙</button>
+      </div>
+      <div class="menu-popover" id="settingsMenu" role="menu">
+        <button type="button" class="menu-item" role="menuitem" onclick="openSettingsPanel('appearance')">
+          <span>Appearance</span><span>›</span>
+        </button>
+        <button type="button" class="menu-item" role="menuitem" onclick="openSettingsPanel('defaults')">
+          <span>Default Settings</span><span>›</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="pager-viewport" id="pagerViewport">
+      <div class="pager-track" id="pagerTrack">
+        <section class="page" data-page="0">
+          <div class="page-inner">
+            <div class="card">
+              <div class="row">
+                <label>Surah # <input id="surah" type="number" min="1" max="114" value="4" style="width:72px" oninput="syncFromNumber()"></label>
+                <label>Search <input id="surahSearch" type="text" list="surahList" placeholder="Baqarah, Anfal, 4..." style="width:210px" oninput="syncFromSearch()"></label>
+                <datalist id="surahList"></datalist>
+                <button type="button" class="primary" onclick="loadSurah(false)">Load JSON</button>
+                <button type="button" onclick="loadSurah(true)">Refresh</button>
+                <input type="file" accept=".json" onchange="loadFile(event)">
+              </div>
+              <div class="row">
+                <span class="pill" id="surahInfo">4 · An-Nisa <span class="muted">· The Women · 176 verses</span></span>
+                <span id="status" class="status warn">No Surah loaded</span>
+              </div>
+            </div>
+
+            <div class="card hero">
+              <div>
+                <h2>Welcome to Quran Subtitle Studio (QSS)!</h2>
+                <p>Deterministic SRT &amp; SBV compilation, batch slicing, and full trace logs—no LLMs, no server.</p>
+              </div>
+              <div class="row">
+                <span class="pill" id="cacheCountPill">0 Surahs cached</span>
+                <span class="pill" id="logCountPill">0 log lines</span>
+              </div>
+            </div>
+
+            <div class="quick-grid">
+              <button type="button" class="quick-card" onclick="openQssMode('m3')">
+                <strong>Mode 3 · Sheet → SBV</strong>
+                <span>Ranges, unlimited +, [starts], hex/bold/italic tags &amp; batch cut</span>
+              </button>
+              <button type="button" class="quick-card" onclick="openQssMode('m1')">
+                <strong>Mode 1 · SRT Mapping</strong>
+                <span>Arabic clause grouping, takrar separation &amp; bilingual export</span>
+              </button>
+              <button type="button" class="quick-card" onclick="openQssMode('m2')">
+                <strong>Mode 2 · Paragraph SRT</strong>
+                <span>Expand verse numbers/ranges into single-paragraph cues</span>
+              </button>
+              <button type="button" class="quick-card" onclick="goToPage(2)">
+                <strong>G.O. · Glyph Organizer →</strong>
+                <span>3×3 grid snap, pinch-to-pack, batch export &amp; terminal log</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" data-page="1">
+          <div class="page-inner">
+            <div class="subtabs">
+              <button type="button" class="subtab active" data-mode="m1" onclick="setSubMode('m1')">Mode 1 · SRT</button>
+              <button type="button" class="subtab" data-mode="m2" onclick="setSubMode('m2')">Mode 2 · Paragraph</button>
+              <button type="button" class="subtab" data-mode="m3" onclick="setSubMode('m3')">Mode 3 · Sheet → SBV</button>
+            </div>
+            <div id="sub-m1">
+              <div class="card row">
+                <select id="m1Out">
+                  <option value="en">English SRT</option>
+                  <option value="bilingual">Arabic + English</option>
+                  <option value="ar_tagged">Arabic [Ayah N]</option>
+                  <option value="ar_clean">Arabic Clean</option>
+                </select>
+                <label><input id="m1Prefix" type="checkbox" checked> Verse # if in Arabic</label>
+                <label><input id="m1Group" type="checkbox" checked> Group clauses</label>
+                <label><input id="m1Takrar" type="checkbox" checked> Keep takrar separate</label>
+                <label><input id="m1Dedup" type="checkbox"> Dedup identical</label>
+                <button type="button" class="primary" onclick="runM1()">Generate</button>
+                <button type="button" onclick="copyId('m1OutText')">Copy</button>
+                <button type="button" onclick="dl('m1OutText','srt','m1')">Download .srt</button>
+              </div>
+              <div class="grid">
+                <textarea id="m1In" rows="14" placeholder="Paste Arabic or English SRT..."></textarea>
+                <textarea id="m1OutText" rows="14" placeholder="Output SRT..."></textarea>
+              </div>
+            </div>
+            <div id="sub-m2" class="hidden">
+              <div class="card row">
+                <label><input id="m2Prefix" type="checkbox"> Prefix verse/range</label>
+                <button type="button" class="primary" onclick="runM2()">Generate</button>
+                <button type="button" onclick="copyId('m2OutText')">Copy</button>
+                <button type="button" onclick="dl('m2OutText','srt','m2')">Download .srt</button>
+              </div>
+              <div class="grid">
+                <textarea id="m2In" rows="14" placeholder="1&#10;00:00:24,000 --> 00:00:32,638&#10;1"></textarea>
+                <textarea id="m2OutText" rows="14" placeholder="Single-paragraph SRT..."></textarea>
+              </div>
+            </div>
+            <div id="sub-m3" class="hidden">
+              <div class="card">
+                <div class="batch-strip" style="margin-bottom:10px">
+                  <span>Batch cut:</span>
+                  <label>Entries <input id="m3BatchSize" type="number" min="1" max="500" value="25" style="width:64px;padding:4px 7px"></label>
+                  <button type="button" onclick="sliceM3Batches()">Cut</button>
+                  <button type="button" onclick="stepM3Batch(-1)">Prev</button>
+                  <button type="button" onclick="stepM3Batch(1)">Next</button>
+                  <strong id="m3BatchLabel">0 / 0</strong>
+                  <button type="button" onclick="copyId('m3In')">Copy Batch</button>
+                  <button type="button" onclick="restoreM3Full()">Full Sheet</button>
+                </div>
+                <div class="row">
+                  <label><input id="m3StripBrackets" type="checkbox"> Strip [brackets]</label>
+                  <label><input id="m3ShowNotes" type="checkbox"> Keep notes</label>
+                  <button type="button" class="primary" onclick="runM3()">Compile .SBV</button>
+                  <button type="button" onclick="copyId('m3OutText')">Copy</button>
+                  <button type="button" onclick="dl('m3OutText','sbv','m3')">Download .sbv</button>
+                </div>
+                <div id="m3Flags" class="flag-bar"></div>
+              </div>
+              <div class="grid">
+                <textarea id="m3In" rows="14" placeholder="0:40.3 - 1 → 5&#10;3:34.7 - 22 + 23"></textarea>
+                <textarea id="m3OutText" rows="14" placeholder="H:MM:SS.mmm,H:MM:SS.mmm&#10;N. Verse text..."></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page page-glyph" data-page="2" data-glyph-theme="dark">
+          <div class="page-inner">
+            <div class="go-header">
+              <div class="go-brand">
+                <div class="go-mark">GO</div>
+                <div class="go-title">Glyph Organizer</div>
+              </div>
+              <div class="subtabs" style="margin-bottom:0">
+                <button type="button" class="subtab active" data-go-tab="studio" onclick="openGoTab('studio')">Glyph Stage</button>
+                <button type="button" class="subtab" data-go-tab="export" onclick="openGoTab('export')">Batch Output</button>
+                <button type="button" class="subtab" data-go-tab="guide" onclick="openGoTab('guide')">Gestures &amp; Modes</button>
+              </div>
+            </div>
+
+            <div id="go-tab-studio">
+              <div class="card">
+                <div class="row">
+                  <label>Font <input type="file" accept=".ttf,.otf,.woff,.woff2" onchange="loadFont(event)"></label>
+                  <button type="button" class="ghost" onclick="clearSavedFont()">Forget Font</button>
+                  <label>Size <input id="size" type="number" min="1" max="160" value="44" style="width:68px" oninput="syncFromInputs();applyFont()"></label>
+                  <label class="ctrl-muted" title="Muted for reference">MaxW <input id="maxW" type="number" min="80" max="3840" value="960" style="width:78px"></label>
+                  <label class="ctrl-muted" title="Minimum glyphs per batch before rebalancing trailing batches">MinG <input id="minGlyphs" type="number" min="0" max="500" value="15" style="width:68px"></label>
+                  <label>Lines/batch <input id="maxLines" type="number" min="1" max="20" value="2" style="width:64px" oninput="syncFromInputs()"></label>
+                  <label>Mode <select id="packMode"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+                  <label>Align <select id="textAlign" onchange="applyGridPos()"><option value="right" selected>Right</option><option value="left">Left</option><option value="center">Center</option></select></label>
+                  <button type="button" class="primary" onclick="pack()">Pack</button>
+                  <span id="goStatus" class="status warn">No font</span>
+                </div>
+                <div class="slider-row">
+                  <div class="slider-box">
+                    <span>Size slider</span>
+                    <input id="sizeSlider" type="range" min="1" max="160" value="44" oninput="syncSizeSlider()">
+                    <strong id="sizeReadout">44px</strong>
+                  </div>
+                  <div class="slider-box">
+                    <span>Lines/batch</span>
+                    <input id="linesSlider" type="range" min="1" max="20" value="2" oninput="syncLinesSlider()">
+                    <strong id="linesReadout">2</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <textarea id="goInput" rows="5" placeholder="Paste glyphs..."></textarea>
+                <div class="row">
+                  <button type="button" onclick="goStep(-1)">Prev</button>
+                  <button type="button" onclick="goStep(1)">Next</button>
+                  <span class="pill" id="batchInfo">0 / 0</span>
+                  <button type="button" class="primary" onclick="copyBatch()">Copy Batch</button>
+                  <button type="button" onclick="goCopyAll()">Copy All</button>
+                  <button type="button" onclick="exportTxt()">Export .txt</button>
+                </div>
+
+                <div id="preview" class="stage">
+                  <div id="block" class="block" style="left:50%;top:50%;transform:translate(-50%,-50%);text-align:right;direction:rtl">
+                    <div class="line">Preview</div>
+                  </div>
+                </div>
+
+                <div class="terminal-wrap" aria-label="Glyph terminal log">
+                  <div class="terminal-bar">
+                    <span class="terminal-dots"><span class="terminal-dot"></span>qss-glyph://term</span>
+                    <div style="display:flex;gap:4px">
+                      <button type="button" class="ghost" onclick="copyTerminal()">Copy Log</button>
+                      <button type="button" class="ghost" onclick="clearTerminal()">Clear</button>
+                    </div>
+                  </div>
+                  <div id="goTerminal" class="terminal"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="go-tab-export" class="hidden">
+              <div class="card">
+                <div class="row" style="margin-bottom:10px">
+                  <span class="pill">Combined Batches</span>
+                  <button type="button" onclick="goCopyAll()">Copy All</button>
+                  <button type="button" onclick="exportTxt()">Export .txt</button>
+                </div>
+                <textarea id="goOutput" rows="12" placeholder="Batches..."></textarea>
+              </div>
+            </div>
+
+            <div id="go-tab-guide" class="hidden">
+              <div class="card">
+                <p class="muted" style="margin:0;font-size:12.5px">1-finger drag or tap snaps the preview block to the 3×3 grid. Two-finger pinch/spread rescales <strong>Size</strong> (1–160) and re-packs automatically. <strong>Low</strong> stays in the central band, <strong>Medium</strong> balances a uniform block, and <strong>High</strong> stretches wide with orphan absorption. <strong>MinG</strong> sets a soft floor (default 15) and rebalances short trailing batches across lines and pages.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" data-page="3">
+          <div class="page-inner">
+            <div class="card">
+              <div class="row" style="margin-bottom:10px">
+                <select id="logMode" onchange="renderLogs()"><option value="ALL">All Modes</option><option value="JSON">JSON</option><option value="M1">Mode 1</option><option value="M2">Mode 2</option><option value="M3">Mode 3</option></select>
+                <select id="logLvl" onchange="renderLogs()"><option value="ALL">All Levels</option><option value="INFO">INFO</option><option value="WARN">WARN</option><option value="ERR">ERR</option></select>
+                <button type="button" onclick="clearLogs()">Clear</button>
+                <button type="button" onclick="exportLogs()">Export .log</button>
+              </div>
+              <textarea id="termOut" rows="18" readonly placeholder="Pipeline trace logs appear here..."></textarea>
+            </div>
+          </div>
+        </section>
       </div>
 
-      <!-- LANDING -->
-      <section id="view-home">
-        <div class="card hero">
-          <div>
-            <h2>Welcome to Quran Subtitle Studio (QSS)!</h2>
-            <p>Deterministic SRT &amp; SBV compilation, batch slicing, and full trace logs—no LLMs, no server.</p>
+      <section class="settings-overlay" id="settingsOverlay" aria-label="Settings">
+        <div class="page-inner">
+          <div class="subtabs">
+            <button type="button" class="subtab active" data-panel="appearance" onclick="setSettingsTab('appearance')">Appearance</button>
+            <button type="button" class="subtab" data-panel="defaults" onclick="setSettingsTab('defaults')">Default Settings</button>
           </div>
-          <div class="row">
-            <span class="pill" id="cacheCountPill">0 Surahs cached</span>
-            <span class="pill" id="logCountPill">0 log lines</span>
-          </div>
-        </div>
-        <div class="quick-grid">
-          <a class="quick-card" href="./glyph.html">
-            <strong>G.O. · Glyph Organizer →</strong>
-            <span>3×3 grid snap, pinch-to-pack, batch export &amp; terminal log</span>
-          </a>
-          <button type="button" class="quick-card" onclick="openView('m3')">
-            <strong>Mode 3 · Sheet → SBV</strong>
-            <span>Ranges, unlimited +, [starts], hex/bold/italic tags &amp; batch cut</span>
-          </button>
-          <button type="button" class="quick-card" onclick="openView('m1')">
-            <strong>Mode 1 · SRT Mapping</strong>
-            <span>Arabic clause grouping, takrar separation &amp; bilingual export</span>
-          </button>
-          <button type="button" class="quick-card" onclick="openView('m2')">
-            <strong>Mode 2 · Paragraph SRT</strong>
-            <span>Expand verse numbers/ranges into single-paragraph cues</span>
-          </button>
-        </div>
-      </section>
 
-      <!-- MODE 1 -->
-      <section id="view-m1" class="hidden">
-        <div class="card row">
-          <select id="m1Out">
-            <option value="en">English SRT</option>
-            <option value="bilingual">Arabic + English</option>
-            <option value="ar_tagged">Arabic [Ayah N]</option>
-            <option value="ar_clean">Arabic Clean</option>
-          </select>
-          <label><input id="m1Prefix" type="checkbox" checked> Verse # if in Arabic</label>
-          <label><input id="m1Group" type="checkbox" checked> Group clauses</label>
-          <label><input id="m1Takrar" type="checkbox" checked> Keep takrar separate</label>
-          <label><input id="m1Dedup" type="checkbox"> Dedup identical</label>
-          <button type="button" class="primary" onclick="runM1()">Generate</button>
-          <button type="button" onclick="copyId('m1OutText')">Copy</button>
-          <button type="button" onclick="dl('m1OutText','srt','m1')">Download .srt</button>
-        </div>
-        <div class="grid">
-          <textarea id="m1In" rows="15" placeholder="Paste Arabic or English SRT..."></textarea>
-          <textarea id="m1OutText" rows="15" placeholder="Output SRT..."></textarea>
-        </div>
-      </section>
-
-      <!-- MODE 2 -->
-      <section id="view-m2" class="hidden">
-        <div class="card row">
-          <label><input id="m2Prefix" type="checkbox"> Prefix verse/range</label>
-          <button type="button" class="primary" onclick="runM2()">Generate</button>
-          <button type="button" onclick="copyId('m2OutText')">Copy</button>
-          <button type="button" onclick="dl('m2OutText','srt','m2')">Download .srt</button>
-        </div>
-        <div class="grid">
-          <textarea id="m2In" rows="15" placeholder="1&#10;00:00:24,000 --> 00:00:32,638&#10;1"></textarea>
-          <textarea id="m2OutText" rows="15" placeholder="Single-paragraph SRT..."></textarea>
-        </div>
-      </section>
-
-      <!-- MODE 3 -->
-      <section id="view-m3" class="hidden">
-        <div class="card">
-          <div class="batch-strip" style="margin-bottom:10px">
-            <span>Batch cut:</span>
-            <label>Entries <input id="m3BatchSize" type="number" min="1" max="500" value="25" style="width:64px;padding:4px 7px"></label>
-            <button type="button" onclick="sliceM3Batches()">Cut</button>
-            <button type="button" onclick="stepM3Batch(-1)">Prev</button>
-            <button type="button" onclick="stepM3Batch(1)">Next</button>
-            <strong id="m3BatchLabel">0 / 0</strong>
-            <button type="button" onclick="copyId('m3In')">Copy Batch</button>
-            <button type="button" onclick="restoreM3Full()">Full Sheet</button>
+          <div id="panel-appearance" class="card">
+            <h3 style="margin:0 0 8px">Appearance</h3>
+            <p class="muted" style="margin:0 0 12px;font-size:13px">Saved automatically and restored after quitting the app.</p>
+            <div class="theme-choice">
+              <button type="button" data-theme-choice="dark" onclick="applyTheme('dark')">Dark</button>
+              <button type="button" data-theme-choice="light" onclick="applyTheme('light')">Light</button>
+              <button type="button" data-theme-choice="sepia" onclick="applyTheme('sepia')">Sepia</button>
+            </div>
           </div>
-          <div class="row">
-            <label><input id="m3StripBrackets" type="checkbox"> Strip [brackets]</label>
-            <label><input id="m3ShowNotes" type="checkbox"> Keep notes</label>
-            <button type="button" class="primary" onclick="runM3()">Compile .SBV</button>
-            <button type="button" onclick="copyId('m3OutText')">Copy</button>
-            <button type="button" onclick="dl('m3OutText','sbv','m3')">Download .sbv</button>
-          </div>
-          <div id="m3Flags" class="flag-bar"></div>
-        </div>
-        <div class="grid">
-          <textarea id="m3In" rows="15" placeholder="0:40.3 - 1 → 5&#10;3:34.7 - 22 + 23&#10;4:41.8 - 25 + 26 [starts 4:07.4] gr"></textarea>
-          <textarea id="m3OutText" rows="15" placeholder="H:MM:SS.mmm,H:MM:SS.mmm&#10;N. Verse text..."></textarea>
-        </div>
-      </section>
 
-      <!-- TERMINAL -->
-      <section id="view-log" class="hidden">
-        <div class="card">
-          <div class="row" style="margin-bottom:10px">
-            <select id="logMode" onchange="renderLogs()">
-              <option value="ALL">All Modes</option>
-              <option value="JSON">JSON</option>
-              <option value="M1">Mode 1</option>
-              <option value="M2">Mode 2</option>
-              <option value="M3">Mode 3</option>
-            </select>
-            <select id="logLvl" onchange="renderLogs()">
-              <option value="ALL">All Levels</option>
-              <option value="INFO">INFO</option>
-              <option value="WARN">WARN</option>
-              <option value="ERR">ERR</option>
-            </select>
-            <button type="button" onclick="clearLogs()">Clear</button>
-            <button type="button" onclick="exportLogs()">Export .log</button>
+          <div id="panel-defaults" class="card hidden">
+            <h3 style="margin:0 0 8px">QSS Defaults</h3>
+            <div class="row">
+              <label>Mode 1 Output
+                <select id="defM1Out">
+                  <option value="en">English SRT</option>
+                  <option value="bilingual">Arabic + English</option>
+                  <option value="ar_tagged">Arabic [Ayah N]</option>
+                  <option value="ar_clean">Arabic Clean</option>
+                </select>
+              </label>
+              <label>Batch Entries <input id="defM3Batch" type="number" min="1" max="500" value="25" style="width:76px"></label>
+            </div>
+            <div class="row">
+              <label><input id="defM1Prefix" type="checkbox" checked> M1 verse # if Arabic</label>
+              <label><input id="defM1Group" type="checkbox" checked> M1 group clauses</label>
+              <label><input id="defM1Takrar" type="checkbox" checked> M1 keep takrar</label>
+              <label><input id="defM1Dedup" type="checkbox"> M1 dedup identical</label>
+            </div>
+            <div class="row">
+              <label><input id="defM2Prefix" type="checkbox"> M2 prefix verse/range</label>
+              <label><input id="defM3Strip" type="checkbox"> M3 strip [brackets]</label>
+              <label><input id="defM3Notes" type="checkbox"> M3 keep notes</label>
+            </div>
+
+            <hr class="section-divider">
+
+            <h3 style="margin:0 0 8px">Glyph Extractor Defaults</h3>
+            <div class="row">
+              <label>Font Size (px) <input id="defGlyphSize" type="number" min="12" max="160" value="44" style="width:82px"></label>
+              <label>Max Width <input id="defGlyphMaxW" type="number" min="80" max="3840" value="960" style="width:86px"></label>
+              <label>Min Gap <input id="defGlyphMinG" type="number" min="0" max="500" value="15" style="width:76px"></label>
+              <label>Lines/Batch <input id="defGlyphLines" type="number" min="1" max="20" value="2" style="width:76px"></label>
+            </div>
+            <div class="row">
+              <label>Mode
+                <select id="defGlyphMode">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </label>
+              <label>Align
+                <select id="defGlyphAlign">
+                  <option value="right" selected>Right</option>
+                  <option value="center">Center</option>
+                  <option value="left">Left</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="row">
+              <button type="button" class="primary" onclick="saveDefaults()">Save Defaults</button>
+              <button type="button" onclick="resetDefaults()">Reset</button>
+              <span id="defSaveStatus" class="status ok"></span>
+            </div>
           </div>
-          <textarea id="termOut" rows="20" readonly placeholder="Pipeline trace logs appear here..."></textarea>
         </div>
       </section>
     </main>
+
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-item active" data-nav="0" onclick="goToPage(0)"><span>⌂</span><span>Home</span></button>
+      <button type="button" class="nav-item" data-nav="1" onclick="goToPage(1)"><span>✎</span><span>QSS</span></button>
+      <button type="button" class="nav-item" data-nav="2" onclick="goToPage(2)"><span>❖</span><span>Glyphs</span></button>
+      <button type="button" class="nav-item" data-nav="3" onclick="goToPage(3)"><span>&gt;_</span><span>Log</span></button>
+    </nav>
   </div>
 
 <script>
@@ -351,63 +576,178 @@ const SURAHS=[
   [113,"Al-Falaq","The Daybreak",5],[114,"An-Nas","Mankind",6]
 ];
 const COLORS={gr:'#00E576',green:'#00E576',y:'#FFEB01',yellow:'#FFEB01',pu:'#875DFF',purple:'#875DFF',r:'#FE5353',red:'#FE5353',b:'#438AFE',blue:'#438AFE'};
-const VIEWS=['home','m1','m2','m3','log'];
-let verses={},loadedCount=null;
+const SWIPE_PAGE_COUNT=4,GLYPH_PAGE=2,SETTINGS_KEY='qss_defaults_v1',THEME_KEY='qss_theme';
+let currentPage=0,settingsOpen=false,verses={},loadedCount=null;
 const logs=[];
 let m3FullSheet='',m3Batches=[],m3BatchIdx=0;
 
 const normKey=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'');
 const getSurahMeta=n=>SURAHS.find(x=>x[0]===Number(n))||null;
 
-function openView(v){
-  VIEWS.forEach(k=>document.getElementById('view-'+k).classList.toggle('hidden',k!==v));
-  document.querySelectorAll('.nav-btn').forEach(b=>{
-    if(b.dataset.view)b.classList.toggle('active',b.dataset.view===v);
-  });
-  closeDrawer();
+function updateChrome(){
+  document.getElementById('backBtn').classList.toggle('hidden',!settingsOpen);
+  document.getElementById('settingsOverlay').classList.toggle('open',settingsOpen);
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',!settingsOpen&&Number(b.dataset.nav)===currentPage));
 }
-function toggleDrawer(){
-  document.getElementById('sidebar').classList.toggle('open');
-  document.getElementById('backdrop').classList.toggle('open');
+function setSettingsOpen(open,push=true){
+  settingsOpen=Boolean(open);
+  updateChrome();
+  if(push)location.hash=settingsOpen?'settings':('page-'+currentPage);
 }
-function closeDrawer(){
-  document.getElementById('sidebar').classList.remove('open');
-  document.getElementById('backdrop').classList.remove('open');
+function goToPage(idx,push=true){
+  settingsOpen=false;
+  currentPage=((idx%SWIPE_PAGE_COUNT)+SWIPE_PAGE_COUNT)%SWIPE_PAGE_COUNT;
+  const track=document.getElementById('pagerTrack');
+  track.classList.remove('dragging');
+  track.style.transform=`translate3d(-${currentPage*100}%,0,0)`;
+  updateChrome();
+  if(push)location.hash='page-'+currentPage;
 }
+function handleBack(){
+  const menu=document.getElementById('settingsMenu');
+  if(menu.classList.contains('open')){menu.classList.remove('open');return;}
+  if(settingsOpen){setSettingsOpen(false,true);}
+}
+window.addEventListener('popstate',()=>{
+  if(location.hash==='#settings'){setSettingsOpen(true,false);return;}
+  const m=location.hash.match(/^#page-(\d)$/);
+  if(m){settingsOpen=false;goToPage(Number(m[1]),false);}
+  else if(settingsOpen){setSettingsOpen(false,false);}
+});
+function toggleSettingsMenu(e){e.stopPropagation();document.getElementById('settingsMenu').classList.toggle('open');}
+document.addEventListener('click',()=>document.getElementById('settingsMenu').classList.remove('open'));
+function openSettingsPanel(panel){
+  document.getElementById('settingsMenu').classList.remove('open');
+  setSettingsTab(panel);
+  setSettingsOpen(true,true);
+}
+function setSettingsTab(panel){
+  ['appearance','defaults'].forEach(p=>document.getElementById('panel-'+p).classList.toggle('hidden',p!==panel));
+  document.querySelectorAll('[data-panel]').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel));
+}
+
+function applyTheme(t){
+  const theme=['dark','light','sepia'].includes(t)?t:'dark';
+  document.documentElement.setAttribute('data-theme',theme);
+  document.querySelector('.page-glyph')?.setAttribute('data-glyph-theme',theme);
+  try{localStorage.setItem(THEME_KEY,theme);}catch{}
+  document.querySelectorAll('[data-theme-choice]').forEach(b=>b.classList.toggle('active',b.dataset.themeChoice===theme));
+}
+function getDefaults(){
+  try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}');}catch{return {};}
+}
+function applyDefaultsToUI(){
+  const d=getDefaults();
+
+  const m1Out=d.m1Out||'en';
+  document.getElementById('m1Out').value=m1Out;
+  document.getElementById('defM1Out').value=m1Out;
+
+  const m3Batch=Number(d.m3Batch||25);
+  document.getElementById('m3BatchSize').value=m3Batch;
+  document.getElementById('defM3Batch').value=m3Batch;
+
+  const m1Prefix=d.m1Prefix!==false,m1Group=d.m1Group!==false,m1Takrar=d.m1Takrar!==false,m1Dedup=Boolean(d.m1Dedup);
+  const m2Prefix=Boolean(d.m2Prefix),m3Strip=Boolean(d.m3Strip),m3Notes=Boolean(d.m3Notes);
+
+  document.getElementById('m1Prefix').checked=m1Prefix;document.getElementById('defM1Prefix').checked=m1Prefix;
+  document.getElementById('m1Group').checked=m1Group;document.getElementById('defM1Group').checked=m1Group;
+  document.getElementById('m1Takrar').checked=m1Takrar;document.getElementById('defM1Takrar').checked=m1Takrar;
+  document.getElementById('m1Dedup').checked=m1Dedup;document.getElementById('defM1Dedup').checked=m1Dedup;
+  document.getElementById('m2Prefix').checked=m2Prefix;document.getElementById('defM2Prefix').checked=m2Prefix;
+  document.getElementById('m3StripBrackets').checked=m3Strip;document.getElementById('defM3Strip').checked=m3Strip;
+  document.getElementById('m3ShowNotes').checked=m3Notes;document.getElementById('defM3Notes').checked=m3Notes;
+
+  const gSize=Number(d.glyphSize||44),gMaxW=Number(d.glyphMaxW||960),gMinG=Number(d.glyphMinG||15),gLines=Number(d.glyphLines||2);
+  const gMode=d.glyphMode||'medium',gAlign=d.glyphAlign||'right';
+  document.getElementById('size').value=gSize;document.getElementById('defGlyphSize').value=gSize;
+  document.getElementById('maxW').value=gMaxW;document.getElementById('defGlyphMaxW').value=gMaxW;
+  document.getElementById('minGlyphs').value=gMinG;document.getElementById('defGlyphMinG').value=gMinG;
+  document.getElementById('maxLines').value=gLines;document.getElementById('defGlyphLines').value=gLines;
+  document.getElementById('packMode').value=gMode;document.getElementById('defGlyphMode').value=gMode;
+  document.getElementById('textAlign').value=gAlign;document.getElementById('defGlyphAlign').value=gAlign;
+
+  syncFromNumber();
+  syncFromInputs();
+  applyFont();
+}
+function saveDefaults(){
+  const d={
+    m1Out:document.getElementById('defM1Out').value,
+    m3Batch:Math.min(500,Math.max(1,Number(document.getElementById('defM3Batch').value)||25)),
+    m1Prefix:document.getElementById('defM1Prefix').checked,
+    m1Group:document.getElementById('defM1Group').checked,
+    m1Takrar:document.getElementById('defM1Takrar').checked,
+    m1Dedup:document.getElementById('defM1Dedup').checked,
+    m2Prefix:document.getElementById('defM2Prefix').checked,
+    m3Strip:document.getElementById('defM3Strip').checked,
+    m3Notes:document.getElementById('defM3Notes').checked,
+    glyphSize:Math.min(160,Math.max(1,Number(document.getElementById('defGlyphSize').value)||44)),
+    glyphMaxW:Math.min(3840,Math.max(80,Number(document.getElementById('defGlyphMaxW').value)||960)),
+    glyphMinG:Math.min(500,Math.max(0,Number(document.getElementById('defGlyphMinG').value)||15)),
+    glyphLines:Math.min(20,Math.max(1,Number(document.getElementById('defGlyphLines').value)||2)),
+    glyphMode:document.getElementById('defGlyphMode').value,
+    glyphAlign:document.getElementById('defGlyphAlign').value
+  };
+  try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(d));}catch{}
+  applyDefaultsToUI();
+  document.getElementById('defSaveStatus').textContent='Saved';
+}
+function resetDefaults(){
+  try{localStorage.removeItem(SETTINGS_KEY);}catch{}
+  applyDefaultsToUI();
+  document.getElementById('defSaveStatus').textContent='Reset';
+}
+
+function setSubMode(mode){
+  ['m1','m2','m3'].forEach(m=>document.getElementById('sub-'+m).classList.toggle('hidden',m!==mode));
+  document.querySelectorAll('.subtab[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+}
+function openQssMode(mode){setSubMode(mode);goToPage(1);}
+
+(function initSwipe(){
+  const vp=document.getElementById('pagerViewport'),track=document.getElementById('pagerTrack');
+  let startX=0,startY=0,dx=0,tracking=false,locked=false;
+  vp.addEventListener('touchstart',e=>{
+    if(settingsOpen||e.touches.length!==1||e.target.closest('textarea,input,select,.batch-strip,.stage'))return;
+    startX=e.touches[0].clientX;startY=e.touches[0].clientY;dx=0;tracking=true;locked=false;
+  },{passive:true});
+  vp.addEventListener('touchmove',e=>{
+    if(!tracking||e.touches.length!==1)return;
+    dx=e.touches[0].clientX-startX;const dy=e.touches[0].clientY-startY;
+    if(!locked){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;locked=Math.abs(dx)>Math.abs(dy)*1.25;if(!locked){tracking=false;return;}track.classList.add('dragging');}
+    track.style.transform=`translate3d(${-currentPage*(vp.clientWidth||1)+dx}px,0,0)`;
+  },{passive:true});
+  function endSwipe(){
+    if(!tracking)return;tracking=false;track.classList.remove('dragging');
+    const th=(vp.clientWidth||360)*0.22;
+    if(dx<-th)goToPage(currentPage===GLYPH_PAGE?0:currentPage+1);
+    else if(dx>th)goToPage(currentPage-1);
+    else goToPage(currentPage,false);
+  }
+  vp.addEventListener('touchend',endSwipe,{passive:true});vp.addEventListener('touchcancel',endSwipe,{passive:true});
+})();
 
 function initSurahList(){document.getElementById('surahList').innerHTML=SURAHS.map(([n,en,meaning,count])=>`<option value="${n} · ${en} (${meaning}) — ${count}v"></option>`).join('');updateSurahInfo();}
 function refreshHomeStats(){
-  let cached=0;
-  for(let i=1;i<=114;i++)if(localStorage.getItem('qss_v2_'+i))cached++;
+  let cached=0;for(let i=1;i<=114;i++)if(localStorage.getItem('qss_v2_'+i))cached++;
   document.getElementById('cacheCountPill').textContent=`${cached} Surahs cached`;
   document.getElementById('logCountPill').textContent=`${logs.length} log lines`;
 }
 function updateSurahInfo(){
   const n=Number(document.getElementById('surah').value),m=getSurahMeta(n);
-  const el=document.getElementById('surahInfo'),pill=document.getElementById('topSurahPill'),dpill=document.getElementById('drawerSurahPill');
-  if(!m){el.innerHTML=`Surah ${n}`;pill.textContent=`S${n}`;if(dpill)dpill.textContent=`S${n}`;return;}
-  const vText=loadedCount!==null?`${loadedCount} loaded / ${m[3]} total`:`${m[3]} verses`;
-  el.innerHTML=`${m[0]} · ${m[1]} <span class="muted">· ${m[2]} · ${vText}</span>`;
-  const label=`S${m[0]} · ${m[1]}`;
-  pill.textContent=label;
-  if(dpill)dpill.textContent=label;
+  const el=document.getElementById('surahInfo'),pill=document.getElementById('topSurahPill');
+  if(!m){el.innerHTML=`Surah ${n}`;pill.textContent=`S${n}`;return;}
+  el.innerHTML=`${m[0]} · ${m[1]} <span class="muted">· ${m[2]} · ${loadedCount!==null?`${loadedCount} loaded / `:''}${m[3]} verses</span>`;
+  pill.textContent=`S${m[0]} · ${m[1]}`;
 }
 function syncFromNumber(){loadedCount=null;const m=getSurahMeta(document.getElementById('surah').value);if(m)document.getElementById('surahSearch').value=`${m[0]} · ${m[1]}`;updateSurahInfo();}
 function syncFromSearch(){
   const raw=document.getElementById('surahSearch').value.trim();if(!raw)return;
   const nm=raw.match(/^(\d{1,3})\b/);if(nm){document.getElementById('surah').value=Math.min(114,Math.max(1,+nm[1]));loadedCount=null;updateSurahInfo();return;}
-  const q=normKey(raw),hit=SURAHS.find(([,en,meaning])=>normKey(en).includes(q)||normKey(meaning).includes(q)||normKey(en.replace(/^al/,'')).includes(q));
+  const q=normKey(raw),hit=SURAHS.find(([,en,meaning])=>normKey(en).includes(q)||normKey(meaning).includes(q));
   if(hit){document.getElementById('surah').value=hit[0];loadedCount=null;updateSurahInfo();}
 }
-function applyTheme(t){
-  const isLight=t==='light';
-  document.documentElement.setAttribute('data-theme',isLight?'light':'dark');
-  localStorage.setItem('qss_theme',isLight?'light':'dark');
-  const btn=document.getElementById('themeBtn'),lbl=document.getElementById('themeLabel');
-  if(btn)btn.setAttribute('aria-checked',String(isLight));
-  if(lbl)lbl.textContent=isLight?'Light':'Dark';
-}
-function toggleTheme(){applyTheme((document.documentElement.getAttribute('data-theme')||'dark')==='dark'?'light':'dark');}
 const setStatus=(m,c='ok')=>{const e=document.getElementById('status');e.className='status '+c;e.textContent=m;};
 const normNum=s=>s.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x0660).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x06F0);
 
@@ -428,26 +768,23 @@ function exportLogs(){const v=document.getElementById('termOut').value;if(!v)ret
 function indexJson(d,lbl=''){
   const m={},arr=Array.isArray(d?.verses)?d.verses:(Array.isArray(d)?d:[]);
   for(const v of arr){const id=Number(v.id??v.verse??v.ayah),t=v.translation??v.text??v.en;if(id&&t)m[id]=String(t).trim();}
-  const count=Object.keys(m).length;if(!count){setStatus('No verses in JSON','err');logMsg('JSON','ERR',`Failed ${lbl}`);return;}
+  const count=Object.keys(m).length;if(!count){setStatus('No verses in JSON','err');return;}
   verses=m;loadedCount=count;updateSurahInfo();refreshHomeStats();setStatus(`Loaded ${count} verses ${lbl}`,'ok');logMsg('JSON','INFO',`Indexed ${count} verses ${lbl}`);
 }
 async function loadSurah(refresh){
   const s=Number(document.getElementById('surah').value),k='qss_v2_'+s;
-  if(!refresh&&localStorage.getItem(k)){try{const j=JSON.parse(localStorage.getItem(k));logMsg('JSON','INFO',`Cache hit S${s}`);return indexJson(j,`(S${s} cached)`);}catch{}}
-  setStatus('Loading...','warn');
-  if(!refresh){
-    try{
-      const localRes=await fetch(`./data/en/${s}.json`);
-      if(localRes.ok){
-        const j=await localRes.json();
-        try{localStorage.setItem(k,JSON.stringify(j));}catch{}
-        logMsg('JSON','INFO',`Bundled S${s}`);
-        return indexJson(j,`(S${s} offline)`);
-      }
-    }catch{}
+  if(!refresh&&localStorage.getItem(k)){try{return indexJson(JSON.parse(localStorage.getItem(k)),`(S${s} cached)`);}catch{}}
+  setStatus('Loading offline JSON...','warn');
+  try{
+    const r=await fetch(`./data/en/${s}.json`);
+    if(!r.ok)throw new Error(`HTTP ${r.status}`);
+    const j=await r.json();
+    try{localStorage.setItem(k,JSON.stringify(j));}catch{}
+    indexJson(j,`(S${s} bundled)`);
+  }catch(e){
+    setStatus('Offline JSON missing: '+e.message,'err');
+    logMsg('JSON','ERR',`Offline load failed S${s}: ${e.message}`);
   }
-  try{const r=await fetch(`https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/chapters/en/${s}.json`);if(!r.ok)throw new Error(r.status);const j=await r.json();try{localStorage.setItem(k,JSON.stringify(j));}catch{}indexJson(j,`(S${s})`);}
-  catch(e){setStatus('Fetch failed: '+e.message,'err');logMsg('JSON','ERR',`Fetch failed S${s}: ${e.message}`);}
 }
 function loadFile(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{indexJson(JSON.parse(r.result),f.name);}catch{setStatus('Bad JSON','err');}};r.readAsText(f);}
 
@@ -455,7 +792,7 @@ function toMsSrt(ts){const m=ts.trim().match(/^(\d+):(\d+):(\d+)[,.](\d+)$/);ret
 function parseTime(raw){const m=normNum(raw.trim()).match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[.,](\d{1,3}))?$/);return m?(((+(m[1]||0)*60)+ +m[2])*60+ +m[3])*1000+Number((m[4]||'0').padEnd(3,'0').slice(0,3)):null;}
 function fmtSbv(ms){const x=Math.max(0,Math.round(ms));return `${Math.floor(x/36e5)}:${String(Math.floor(x%36e5/6e4)).padStart(2,'0')}:${String(Math.floor(x%6e4/1e3)).padStart(2,'0')}.${String(x%1e3).padStart(3,'0')}`;}
 function parseSrt(raw){return raw.trim().split(/\r?\n\s*\r?\n/).map(b=>{const l=b.split(/\r?\n/);if(l.length<3||!l[1].includes('-->'))return null;const [a,bT]=l[1].split('-->').map(s=>s.trim()),sMs=toMsSrt(a),eMs=toMsSrt(bT);return sMs!==null&&eMs!==null?{start:a,end:bT,sMs,eMs,text:l.slice(2).join('\n').trim()}:null;}).filter(Boolean);}
-
+function expandVerses(expr){const s=normNum(expr).replace(/↠|→|->/g,'..').replace(/\s+/g,'');const out=[],seen=new Set();for(const seg of s.split(/[+,;]+/).filter(Boolean)){const rm=seg.match(/^(\d+)\.\.(\d+)$/);if(rm){const a=+rm[1],b=+rm[2];for(let n=a;a<=b?n<=b:n>=b;n+=a<=b?1:-1)if(!seen.has(n)){seen.add(n);out.push(n);}}else if(/^\d+$/.test(seg)){const n=+seg;if(!seen.has(n)){seen.add(n);out.push(n);}}}return out;}
 function runM1(){
   const cues=parseSrt(document.getElementById('m1In').value);if(!cues.length){setStatus('No SRT blocks','err');return;}
   const mode=document.getElementById('m1Out').value,prefix=document.getElementById('m1Prefix').checked,group=document.getElementById('m1Group').checked||mode==='en',takrar=document.getElementById('m1Takrar').checked,dedup=document.getElementById('m1Dedup').checked;
@@ -465,9 +802,8 @@ function runM1(){
   let missing=0;const out=[];
   for(const c of items){const en=c.ayah&&verses[c.ayah]?verses[c.ayah]:null;if(!en&&mode!=='ar_tagged'&&mode!=='ar_clean')missing++;const pre=(prefix&&c.hasNum&&c.ayah)?`${c.ayah}. `:'';let body=mode==='ar_clean'?c.text.replace(/^\[Ayah\s+\d+\]\s*/i,''):mode==='ar_tagged'?(c.ayah?`[Ayah ${c.ayah}] ${c.text}`:c.text):mode==='bilingual'?(en?`${c.text}\n${pre}${en}`:c.text):(en?pre+en:c.text);const p=out[out.length-1];if(dedup&&mode==='en'&&p&&p.body===body&&(c.sMs-p.eMs)<=1000)p.eMs=c.eMs,p.end=c.end;else out.push({...c,body});}
   document.getElementById('m1OutText').value=out.map((c,i)=>`${i+1}\n${c.start} --> ${c.end}\n${c.body}`).join('\n\n');
-  setStatus(`Mode 1: ${out.length} cues`,missing?'warn':'ok');logMsg('M1',missing?'WARN':'INFO',`In=${cues.length} -> Out=${out.length} (missing=${missing})`);
+  setStatus(`Mode 1: ${out.length} cues`,missing?'warn':'ok');logMsg('M1',missing?'WARN':'INFO',`Out=${out.length} missing=${missing}`);
 }
-function expandVerses(expr){const s=normNum(expr).replace(/↠|→|->/g,'..').replace(/\s+/g,'');const out=[],seen=new Set();for(const seg of s.split(/[+,;]+/).filter(Boolean)){const rm=seg.match(/^(\d+)\.\.(\d+)$/);if(rm){const a=+rm[1],b=+rm[2];for(let n=a;a<=b?n<=b:n>=b;n+=a<=b?1:-1)if(!seen.has(n)){seen.add(n);out.push(n);}}else if(/^\d+$/.test(seg)){const n=+seg;if(!seen.has(n)){seen.add(n);out.push(n);}}}return out;}
 function runM2(){
   const cues=parseSrt(document.getElementById('m2In').value);if(!cues.length){setStatus('No SRT blocks','err');return;}
   const pre=document.getElementById('m2Prefix').checked;let missing=0;
@@ -501,46 +837,142 @@ function runM3(){
     cursor=endMs;
   });
   document.getElementById('m3OutText').value=blocks.join('\n\n');document.getElementById('m3Flags').textContent=flags.length?'Flags: '+flags.join(' | '):'';
-  setStatus(`Mode 3: ${blocks.length} SBV blocks`,flags.length?'warn':'ok');logMsg('M3',flags.length?'WARN':'INFO',`Compiled ${blocks.length} SBV blocks`);
+  setStatus(`Mode 3: ${blocks.length} SBV blocks`,flags.length?'warn':'ok');
 }
-
 async function copyText(text){
   if(!text)return false;
-  try{
-    if(navigator.clipboard?.writeText){
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  }catch(_){}
-  try{
-    const ta=document.createElement('textarea');
-    ta.value=text;
-    ta.setAttribute('readonly','');
-    ta.style.position='fixed';
-    ta.style.left='-9999px';
-    document.body.appendChild(ta);
-    ta.select();
-    ta.setSelectionRange(0,ta.value.length);
-    const ok=document.execCommand('copy');
-    document.body.removeChild(ta);
-    return ok;
-  }catch(_){
-    return false;
-  }
+  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return true;}}catch(_){}
+  try{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');document.body.removeChild(ta);return ok;}catch(_){return false;}
 }
-
-async function copyId(id){
-  const v=document.getElementById(id)?.value;
-  if(!v)return;
-  const ok=await copyText(v);
-  setStatus(ok?'Copied':'Copy blocked by browser',ok?'ok':'warn');
-}
+async function copyId(id){const v=document.getElementById(id)?.value;if(!v)return;const ok=await copyText(v);setStatus(ok?'Copied':'Copy blocked','ok');}
 function dl(id,ext,suf){const v=document.getElementById(id).value;if(!v)return;const s=document.getElementById('surah').value;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+v],{type:'text/plain;charset=utf-8'}));a.download=`surah_${s}_${suf}.${ext}`;a.click();}
 
-applyTheme(localStorage.getItem('qss_theme')||'dark');
-initSurahList();
-syncFromNumber();
-refreshHomeStats();
-</script>
-</body>
-</html>
+/* IndexedDB persistence for offline QCF glyph font */
+const FONT_FAMILY='QCF_GLYPH',FONT_DB='qss_fonts_db',FONT_STORE='fonts',FONT_KEY='active_qcf';
+function openFontDb(){
+  return new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window))return reject(new Error('IndexedDB unavailable'));
+    const req=indexedDB.open(FONT_DB,1);
+    req.onupgradeneeded=()=>req.result.createObjectStore(FONT_STORE);
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function saveFontToDb(name,buffer){
+  const db=await openFontDb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(FONT_STORE,'readwrite');
+    tx.objectStore(FONT_STORE).put({name,buffer},FONT_KEY);
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+async function loadFontFromDb(){
+  const db=await openFontDb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(FONT_STORE,'readonly');
+    const req=tx.objectStore(FONT_STORE).get(FONT_KEY);
+    req.onsuccess=()=>resolve(req.result||null);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function clearSavedFont(){
+  try{
+    const db=await openFontDb();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(FONT_STORE,'readwrite');
+      tx.objectStore(FONT_STORE).delete(FONT_KEY);
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>reject(tx.error);
+    });
+  }catch(_){}
+  fontLoaded=false;
+  applyFont();
+  const st=document.getElementById('goStatus');
+  st.className='status warn';st.textContent='No font';
+  termLog('Cleared saved font','info');
+}
+async function restoreSavedFont(){
+  try{
+    const rec=await loadFontFromDb();
+    if(!rec?.buffer)return;
+    const face=new FontFace(FONT_FAMILY,rec.buffer);
+    await face.load();
+    document.fonts.add(face);
+    fontLoaded=true;
+    applyFont();
+    const st=document.getElementById('goStatus');
+    st.className='status ok';st.textContent=`Offline: ${rec.name}`;
+    termLog(`Restored offline font ${rec.name}`,'ok');
+  }catch(_){}
+}
+
+let fontLoaded=false,batches=[],goIdx=0,gridX=1,gridY=1;
+const SNAP_X=[0.04,0.5,0.96],SNAP_Y=[0.04,0.5,0.96],TRANS_X=['0%','-50%','-100%'],TRANS_Y=['0%','-50%','-100%'];
+function openGoTab(tab){
+  ['studio','export','guide'].forEach(k=>document.getElementById('go-tab-'+k).classList.toggle('hidden',k!==tab));
+  document.querySelectorAll('[data-go-tab]').forEach(b=>b.classList.toggle('active',b.dataset.goTab===tab));
+}
+function termLog(msg,level='info'){
+  const term=document.getElementById('goTerminal');if(!term)return;
+  const row=document.createElement('div');row.className=`log-line ${level}`;
+  row.innerHTML=`<span class="ts">[${new Date().toTimeString().slice(0,8)}]</span><span class="msg"></span>`;
+  row.querySelector('.msg').textContent=msg;
+  term.appendChild(row);
+  while(term.children.length>120)term.removeChild(term.firstChild);
+  term.scrollTop=term.scrollHeight;
+}
+function clearTerminal(){document.getElementById('goTerminal').innerHTML='';termLog('Terminal cleared','info');}
+async function copyTerminal(){const t=document.getElementById('goTerminal');if(t?.innerText.trim())await copyText(t.innerText);}
+function getSize(){const n=Number(document.getElementById('size').value);return Number.isFinite(n)&&n>0?Math.min(160,Math.max(1,n)):44;}
+function syncFromInputs(){
+  const s=getSize(),l=Math.max(1,Math.min(20,Number(document.getElementById('maxLines').value)||2));
+  document.getElementById('sizeSlider').value=String(s);document.getElementById('sizeReadout').textContent=s+'px';
+  document.getElementById('linesSlider').value=String(l);document.getElementById('linesReadout').textContent=String(l);
+}
+function syncSizeSlider(){document.getElementById('size').value=document.getElementById('sizeSlider').value;syncFromInputs();applyFont();}
+function syncLinesSlider(){document.getElementById('maxLines').value=document.getElementById('linesSlider').value;syncFromInputs();}
+function applyGridPos(){
+  const b=document.getElementById('block'),align=document.getElementById('textAlign').value;
+  b.style.left=(SNAP_X[gridX]*100)+'%';b.style.top=(SNAP_Y[gridY]*100)+'%';
+  b.style.transform=`translate(${TRANS_X[gridX]},${TRANS_Y[gridY]})`;
+  b.style.textAlign=align;b.style.direction=align==='left'?'ltr':'rtl';
+}
+function applyFont(){
+  const b=document.getElementById('block');if(!b)return;
+  b.style.fontFamily=fontLoaded?`"${FONT_FAMILY}",serif`:'serif';
+  b.style.setProperty('font-size',getSize()+'px','important');applyGridPos();
+}
+(function initDragAndPinch(){
+  const stage=document.getElementById('preview'),block=document.getElementById('block'),sizeInput=document.getElementById('size'),inputEl=document.getElementById('goInput');
+  const pointers=new Map();
+  let draggingBlock=false,dragPointerId=null,pinchStartDist=0,pinchStartSize=44,pinchActive=false,pinchPackTimer=null;
+  const getPinchDist=()=>{const pts=[...pointers.values()];return pts.length<2?0:Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y);};
+  const snapFromClient=(cx,cy)=>{
+    const r=stage.getBoundingClientRect();
+    gridX=Math.min(1,Math.max(0,(cx-r.left)/Math.max(1,r.width)))<0.33?0:(cx-r.left)/Math.max(1,r.width)>0.66?2:1;
+    gridY=Math.min(1,Math.max(0,(cy-r.top)/Math.max(1,r.height)))<0.33?0:(cy-r.top)/Math.max(1,r.height)>0.66?2:1;
+    applyGridPos();
+  };
+  const beginPinch=()=>{draggingBlock=false;dragPointerId=null;pinchActive=true;pinchStartDist=Math.max(1,getPinchDist());pinchStartSize=getSize();};
+  stage.addEventListener('pointerdown',e=>{
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size>=2){beginPinch();e.preventDefault();return;}
+    if(e.target===block||block.contains(e.target)){draggingBlock=true;dragPointerId=e.pointerId;stage.setPointerCapture(e.pointerId);e.preventDefault();}
+  });
+  stage.addEventListener('pointermove',e=>{
+    if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size>=2){
+      if(!pinchStartDist)beginPinch();
+      const nextSize=Math.min(160,Math.max(1,Math.round(pinchStartSize*(getPinchDist()/pinchStartDist))));
+      if(String(nextSize)!==sizeInput.value){sizeInput.value=String(nextSize);syncFromInputs();applyFont();clearTimeout(pinchPackTimer);pinchPackTimer=setTimeout(()=>inputEl.value.trim()&&pack(),90);}
+      e.preventDefault();return;
+    }
+    if(draggingBlock&&e.pointerId===dragPointerId)snapFromClient(e.clientX,e.clientY);
+  });
+  function release(e){
+    pointers.delete(e.pointerId);if(e.pointerId===dragPointerId){draggingBlock=false;dragPointerId=null;}
+    if(pointers.size>=2)beginPinch();
+    else{pinchStartDist=0;if(pinchActive){pinchActive=false;clearTimeout(pinchPackTimer);if(inputEl.value.trim())pack();}}
+  }
+  stage.addEventList

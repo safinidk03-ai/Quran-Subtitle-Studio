@@ -1,6 +1,6 @@
 {
   "name": "qss-offline",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "devDependencies": {
     "@capacitor/android": "^6.0.0",
